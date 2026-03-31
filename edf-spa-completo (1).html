@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EDF SPA — Remodelaciones y Servicios | Quilpué, Chile</title>
+  <meta name="description" content="Empresa de pintura, techumbres, remodelaciones y gasfitería en Quilpué y todo Chile. Presupuesto gratis en 24 horas. RUT 78.223.634-2"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:   #0d0d0d;
+      --dark:    #141414;
+      --panel:   #1c1c1c;
+      --border:  #2a2a2a;
+      --text:    #e8e3da;
+      --muted:   #7a7570;
+      --accent:  #e8a020;
+      --accent2: #f5c050;
+      --white:   #f5f0e8;
+      --green:   #25D366;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--black); color: var(--text); overflow-x: hidden; }
+
+    /* ── SCROLL PROGRESS ── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: var(--accent); width: 0%; z-index: 9999;
+      transition: width .1s linear;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(13,13,13,0);
+      backdrop-filter: blur(0px);
+      border-bottom: 1px solid transparent;
+      transition: all .4s ease;
+    }
+    nav.scrolled {
+      background: rgba(13,13,13,0.95);
+      backdrop-filter: blur(16px);
+      border-bottom-color: var(--border);
+      padding: 14px 48px;
+    }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 3px; color: var(--white); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 36px; align-items: center; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta { background: var(--accent) !important; color: var(--black) !important; padding: 10px 22px !important; font-weight: 700 !important; border-radius: 2px; transition: background .2s, transform .2s !important; }
+    .nav-cta:hover { background: var(--accent2) !important; transform: translateY(-1px); }
+    .nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .nav-hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all .3s; }
+    .mobile-menu { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: var(--black); z-index: 99; flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 3px; color: var(--white); text-decoration: none; transition: color .2s; }
+    .mobile-menu a:hover { color: var(--accent); }
+    .mobile-close { position: absolute; top: 24px; right: 24px; font-size: 32px; cursor: pointer; color: var(--muted); }
+
+    /* ── HERO ── */
+    #hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 48px 80px; position: relative; overflow: hidden; }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(13,13,13,0.2) 0%, rgba(13,13,13,0.75) 60%, var(--black) 100%);
+    }
+    .hero-grid-lines {
+      position: absolute; inset: 0; opacity: .04;
+      background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent); border: 1px solid rgba(232,160,32,0.35); padding: 8px 16px; border-radius: 2px;
+      margin-bottom: 28px; width: fit-content;
+      opacity: 0; transform: translateY(20px);
+    }
+    .hero-badge .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+    .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 9vw, 130px); line-height: .92; letter-spacing: 1px; color: var(--white); opacity: 0; transform: translateY(30px); }
+    .hero-title .accent { color: var(--accent); }
+    .hero-title .outline { -webkit-text-stroke: 2px var(--white); color: transparent; }
+    .hero-sub { margin-top: 28px; font-size: clamp(15px, 1.8vw, 19px); font-weight: 300; color: var(--muted); max-width: 580px; line-height: 1.7; opacity: 0; transform: translateY(20px); }
+    .hero-sub strong { color: var(--text); font-weight: 600; }
+    .hero-actions { margin-top: 44px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; opacity: 0; transform: translateY(20px); }
+    .btn-primary { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: var(--black); font-weight: 700; font-size: 15px; letter-spacing: .5px; padding: 18px 36px; border-radius: 2px; text-decoration: none; transition: transform .2s, background .2s, box-shadow .2s; box-shadow: 0 0 0 rgba(232,160,32,0); }
+    .btn-primary:hover { transform: translateY(-3px); background: var(--accent2); box-shadow: 0 12px 40px rgba(232,160,32,0.3); }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 2px; transition: color .2s, border-color .2s; }
+    .btn-secondary:hover { color: var(--accent); border-color: var(--accent); }
+    .hero-stats { position: absolute; right: 48px; bottom: 80px; display: flex; flex-direction: column; gap: 28px; opacity: 0; transform: translateX(20px); }
+    .stat { text-align: right; }
+    .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--accent); line-height: 1; }
+    .stat-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .hero-scroll { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; }
+    .hero-scroll span { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--accent), transparent); animation: scrollDown 1.5s infinite; }
+    @keyframes scrollDown { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+    /* ── SECTION BASE ── */
+    section { padding: 100px 48px; }
+    .section-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+    .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px, 6vw, 72px); line-height: 1; letter-spacing: .5px; color: var(--white); margin-bottom: 48px; }
+
+    /* ── REVEAL ANIMATIONS ── */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-32px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(32px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* ── DOLOR (gancho amarillo) ── */
+    #dolor { background: var(--accent); padding: 60px 48px; }
+    .dolor-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+    .dolor-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px, 4vw, 48px); letter-spacing: 1px; color: var(--black); margin-bottom: 20px; line-height: 1.1; }
+    .dolor-text { font-size: clamp(15px, 1.6vw, 19px); color: rgba(0,0,0,0.7); line-height: 1.7; font-weight: 400; max-width: 700px; margin: 0 auto; }
+
+    /* ── SERVICIOS ── */
+    #servicios { background: var(--dark); }
+    .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+    .service-card { background: var(--panel); padding: 48px 40px; border: 1px solid var(--border); position: relative; overflow: hidden; transition: transform .3s, border-color .3s; cursor: default; }
+    .service-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
+    .service-card:hover::after { transform: scaleX(1); }
+    .service-card:hover { transform: translateY(-4px); border-color: rgba(232,160,32,0.25); }
+    .service-num { font-family: 'Bebas Neue', sans-serif; font-size: 96px; line-height: 1; color: rgba(232,160,32,0.06); position: absolute; top: 8px; right: 20px; }
+    .service-icon { font-size: 40px; margin-bottom: 20px; display: block; }
+    .service-name { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 1px; color: var(--white); margin-bottom: 14px; }
+    .service-desc { font-size: 14px; line-height: 1.7; color: var(--muted); margin-bottom: 24px; }
+    .service-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-bottom: 28px; }
+    .service-list li { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .8px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+    .service-list li::before { content: '—'; color: var(--accent); }
+    .service-btn { display: inline-flex; align-items: center; gap: 8px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(232,160,32,0.3); padding-bottom: 2px; transition: border-color .2s; }
+    .service-btn:hover { border-color: var(--accent); }
+
+    /* ── POR QUÉ EDF ── */
+    #porque { background: var(--black); display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .porque-text { font-size: 17px; color: var(--muted); line-height: 1.75; max-width: 440px; margin-bottom: 0; }
+    .porque-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .porque-item { background: var(--panel); border: 1px solid var(--border); padding: 32px 28px; transition: border-color .3s, transform .3s; cursor: default; }
+    .porque-item:hover { border-color: rgba(232,160,32,0.4); transform: translateY(-3px); }
+    .porque-icon { font-size: 30px; margin-bottom: 14px; display: block; }
+    .porque-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: .5px; color: var(--white); margin-bottom: 8px; }
+    .porque-desc { font-size: 13px; line-height: 1.65; color: var(--muted); }
+
+    /* ── PRUEBA SOCIAL ── */
+    #social-proof { background: var(--dark); text-align: center; padding: 80px 48px; }
+    .sp-number { font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 14vw, 160px); line-height: 1; color: var(--accent); letter-spacing: -2px; }
+    .sp-sub { font-size: clamp(16px, 2vw, 22px); color: var(--muted); max-width: 600px; margin: 16px auto 40px; line-height: 1.6; }
+    .sp-sub strong { color: var(--text); }
+
+    /* ── GALERÍA ── */
+    #galeria { background: var(--black); }
+    .gallery-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; }
+    .gallery-note { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .8px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 12px 18px; border-radius: 2px; max-width: 300px; line-height: 1.6; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 280px 280px; gap: 3px; }
+    .g-item { background: var(--panel); border: 1px solid var(--border); position: relative; overflow: hidden; cursor: pointer; transition: border-color .3s; }
+    .g-item:first-child { grid-column: span 2; }
+    .g-item:hover { border-color: var(--accent); }
+    .g-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .g-item:hover img { transform: scale(1.06); }
+    .g-overlay { position: absolute; inset: 0; background: rgba(13,13,13,0); transition: background .3s; display: flex; align-items: center; justify-content: center; }
+    .g-item:hover .g-overlay { background: rgba(13,13,13,0.4); }
+    .g-overlay-icon { font-size: 32px; opacity: 0; transform: scale(.7); transition: opacity .3s, transform .3s; }
+    .g-item:hover .g-overlay-icon { opacity: 1; transform: scale(1); }
+    .g-tag { position: absolute; bottom: 12px; left: 12px; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; background: rgba(13,13,13,0.88); color: var(--accent); padding: 5px 10px; border-radius: 2px; border: 1px solid rgba(232,160,32,0.3); }
+    .g-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    .g-placeholder-icon { font-size: 32px; opacity: .25; }
+    .g-placeholder-text { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--border); }
+    .gallery-footer { text-align: center; margin-top: 36px; }
+
+    /* LIGHTBOX */
+    #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.95); z-index: 9998; display: none; align-items: center; justify-content: center; }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; border: 1px solid var(--border); }
+    #lightbox-close { position: absolute; top: 24px; right: 24px; font-size: 36px; color: var(--muted); cursor: pointer; transition: color .2s; }
+    #lightbox-close:hover { color: var(--accent); }
+
+    /* ── COBERTURA ── */
+    #cobertura { background: var(--dark); text-align: center; }
+    .coverage-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-top: 40px; }
+    .chip { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; background: var(--panel); color: var(--muted); border: 1px solid var(--border); padding: 10px 22px; border-radius: 2px; transition: all .25s; cursor: default; }
+    .chip:hover, .chip.active { color: var(--accent); border-color: var(--accent); background: rgba(232,160,32,0.06); }
+    .coverage-note { margin-top: 28px; font-size: 13px; color: var(--muted); font-style: italic; }
+
+    /* ── CTA URGENCIA ── */
+    #cta-urgencia { background: var(--black); text-align: center; padding: 100px 48px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+    .cta-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(232,160,32,0.07) 0%, transparent 70%); }
+    .cta-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 6vw, 80px); line-height: 1; color: var(--white); max-width: 900px; margin: 0 auto 24px; }
+    .cta-title .danger { color: var(--accent); }
+    .cta-sub { font-size: clamp(15px, 1.6vw, 19px); color: var(--muted); max-width: 600px; margin: 0 auto 48px; line-height: 1.7; }
+    .cta-sub strong { color: var(--text); }
+    .cta-actions { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+    .btn-whatsapp { display: inline-flex; align-items: center; gap: 12px; background: var(--green); color: #fff; font-weight: 700; font-size: 16px; padding: 18px 40px; border-radius: 2px; text-decoration: none; transition: background .2s, transform .2s, box-shadow .2s; }
+    .btn-whatsapp:hover { background: #1fb856; transform: translateY(-3px); box-shadow: 0 12px 40px rgba(37,211,102,0.3); }
+    .cta-trust { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px; color: var(--muted); margin-top: 20px; }
+
+    /* ── FORMULARIO ── */
+    #formulario { background: var(--dark); display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .form-left {}
+    .form-tagline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; color: var(--white); margin-bottom: 24px; }
+    .form-tagline span { color: var(--accent); }
+    .contact-list { display: flex; flex-direction: column; gap: 18px; margin-bottom: 36px; }
+    .contact-row { display: flex; align-items: center; gap: 16px; }
+    .contact-icon { width: 42px; height: 42px; background: var(--panel); border: 1px solid var(--border); border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .contact-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .contact-value { font-size: 15px; font-weight: 500; color: var(--white); }
+    .form-panel { background: var(--panel); border: 1px solid var(--border); padding: 44px 40px; }
+    .form-title { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 1px; color: var(--white); margin-bottom: 8px; }
+    .form-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; background: var(--black); border: 1px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 13px 16px; border-radius: 2px; outline: none; transition: border-color .2s, box-shadow .2s; -webkit-appearance: none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,160,32,0.1); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-group select option { background: var(--panel); }
+    .btn-submit { width: 100%; background: var(--accent); color: var(--black); font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; border: none; padding: 18px; border-radius: 2px; cursor: pointer; transition: background .2s, transform .2s; }
+    .btn-submit:hover { background: var(--accent2); transform: translateY(-2px); }
+    .form-success { display: none; text-align: center; padding: 40px 20px; }
+    .form-success .success-icon { font-size: 56px; margin-bottom: 16px; }
+    .form-success h3 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); margin-bottom: 12px; }
+    .form-success p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+    /* ── FLOATING WA ── */
+    #float-wa { position: fixed; bottom: 28px; right: 28px; z-index: 9000; width: 60px; height: 60px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; text-decoration: none; box-shadow: 0 4px 20px rgba(37,211,102,0.4); transition: transform .3s, box-shadow .3s; animation: float 3s ease-in-out infinite; }
+    #float-wa:hover { transform: scale(1.1); box-shadow: 0 8px 32px rgba(37,211,102,0.6); }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .wa-tooltip { position: absolute; right: 72px; background: var(--panel); border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 500; white-space: nowrap; padding: 8px 14px; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    #float-wa:hover .wa-tooltip { opacity: 1; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--black); border-top: 1px solid var(--border); padding: 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
+    .footer-brand .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--white); }
+    .footer-brand .footer-logo span { color: var(--accent); }
+    .footer-rut { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .8px; color: var(--muted); margin-top: 6px; }
+    .footer-tagline { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; color: var(--border); }
+    .footer-copy { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--border); text-align: right; }
+
+    /* ── COUNTER ANIMATION ── */
+    .counter { display: inline-block; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 960px) {
+      nav { padding: 16px 24px; }
+      nav.scrolled { padding: 12px 24px; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      section { padding: 72px 24px; }
+      #hero { padding: 0 24px 64px; }
+      .hero-stats { display: none; }
+      .hero-scroll { display: none; }
+      #dolor { padding: 48px 24px; }
+      .services-grid { grid-template-columns: 1fr; }
+      #porque { grid-template-columns: 1fr; gap: 40px; }
+      .porque-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 200px 200px; }
+      .g-item:first-child { grid-column: span 2; }
+      #social-proof { padding: 72px 24px; }
+      #cta-urgencia { padding: 72px 24px; }
+      #formulario { grid-template-columns: 1fr; gap: 48px; }
+      footer { padding: 32px 24px; flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 600px) {
+      .hero-title { font-size: 52px; }
+      .gallery-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .g-item { height: 220px; }
+      .g-item:first-child { grid-column: span 1; }
+      .porque-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- FLOATING WA -->
+<a id="float-wa" href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20con%20EDF%20SPA" target="_blank" rel="noopener">
+  💬
+  <span class="wa-tooltip">Cotizar ahora</span>
+</a>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <span id="lightbox-close">✕</span>
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <span class="mobile-close" id="mobile-close">✕</span>
+  <a href="#servicios" class="mobile-link">Servicios</a>
+  <a href="#porque" class="mobile-link">Nosotros</a>
+  <a href="#galeria" class="mobile-link">Galería</a>
+  <a href="#cobertura" class="mobile-link">Cobertura</a>
+  <a href="#formulario" class="mobile-link" style="color:var(--accent)">Cotizar</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">EDF<span>·</span>SPA</a>
+  <div class="nav-links">
+    <a href="#servicios">Servicios</a>
+    <a href="#porque">Nosotros</a>
+    <a href="#galeria">Galería</a>
+    <a href="#cobertura">Cobertura</a>
+    <a href="#formulario" class="nav-cta">Cotizar gratis</a>
+  </div>
+  <div class="nav-hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="hero-badge" id="hero-badge">
+      <span class="dot"></span>
+      Empresa constituida · RUT 78.223.634-2
+    </div>
+    <h1 class="hero-title" id="hero-title">
+      ¿TU CASA<br>
+      SE ESTÁ<br>
+      <span class="outline">CAYENDO</span><br>
+      <span class="accent">A PEDAZOS?</span>
+    </h1>
+    <p class="hero-sub" id="hero-sub">
+      Nosotros la devolvemos a la vida — <strong>o no te cobramos.</strong><br>
+      Pintura · Techumbres · Remodelaciones · Gasfitería.<br>
+      Presupuesto <strong>GRATIS</strong> en menos de 24 horas.
+    </p>
+    <div class="hero-actions" id="hero-actions">
+      <a href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20con%20EDF%20SPA" class="btn-primary" target="_blank">
+        💬 Quiero mi cotización gratis
+      </a>
+      <a href="#galeria" class="btn-secondary">Ver trabajos reales →</a>
+    </div>
+  </div>
+  <div class="hero-stats" id="hero-stats">
+    <div class="stat">
+      <div class="stat-num"><span class="counter" data-target="55">0</span>K</div>
+      <div class="stat-label">Vistas / mes</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span class="counter" data-target="4">0</span></div>
+      <div class="stat-label">Regiones cubiertas</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Entrega garantizada</div>
+    </div>
+  </div>
+  <div class="hero-scroll" id="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ══ GANCHO DOLOR ══ -->
+<div id="dolor" class="reveal">
+  <div class="dolor-inner">
+    <div class="dolor-title">LA MAYORÍA DE LAS EMPRESAS TE DAN UN PRESUPUESTO Y DESAPARECEN.</div>
+    <p class="dolor-text">Nosotros llegamos, ejecutamos y entregamos con fotos de cada etapa. Empresa constituida con contrato real. Sin sorpresas, sin excusas, sin letra chica.</p>
+  </div>
+</div>
+
+<!-- ══ SERVICIOS ══ -->
+<section id="servicios">
+  <div class="reveal">
+    <div class="section-label">// Lo que hacemos</div>
+    <div class="section-title">SERVICIOS</div>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card reveal" style="transition-delay:.1s">
+      <div class="service-num">01</div>
+      <span class="service-icon">🎨</span>
+      <div class="service-name">Pintura</div>
+      <p class="service-desc">Muros, cielos, fachadas y guardapolvos. Preparación de superficie, sellado y terminación de calidad con airless o rodillo.</p>
+      <ul class="service-list">
+        <li>Pintura interior y exterior</li>
+        <li>Vitrificado de pisos</li>
+        <li>Tratamiento de humedad y fisuras</li>
+        <li>Fachadas de edificios</li>
+      </ul>
+      <a href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20pintura" class="service-btn" target="_blank">Cotizar este servicio →</a>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.2s">
+      <div class="service-num">02</div>
+      <span class="service-icon">🏠</span>
+      <div class="service-name">Techumbres</div>
+      <p class="service-desc">Reparación, sellado e impermeabilización de techos. Especialistas en teja asfáltica, zinc y cubiertas inclinadas.</p>
+      <ul class="service-list">
+        <li>Sellado de teja asfáltica</li>
+        <li>Impermeabilización total</li>
+        <li>Reparación de filtraciones</li>
+        <li>Instalación y cambio de coberturas</li>
+      </ul>
+      <a href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20techumbre" class="service-btn" target="_blank">Cotizar este servicio →</a>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.3s">
+      <div class="service-num">03</div>
+      <span class="service-icon">🔧</span>
+      <div class="service-name">Remodelaciones</div>
+      <p class="service-desc">Renovación completa de interiores. Cielos, tabiquería, cerámicas y carpintería. Entregamos llave en mano.</p>
+      <ul class="service-list">
+        <li>Reparación y cambio de cielos</li>
+        <li>Tabiquería y particiones</li>
+        <li>Colocación de cerámicas</li>
+        <li>Policarbonato, madera y más</li>
+      </ul>
+      <a href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20remodelacion" class="service-btn" target="_blank">Cotizar este servicio →</a>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.4s">
+      <div class="service-num">04</div>
+      <span class="service-icon">🚿</span>
+      <div class="service-name">Gasfitería</div>
+      <p class="service-desc">Instalación y reparación de tuberías, artefactos sanitarios y sistemas de agua. Diagnóstico sin compromiso.</p>
+      <ul class="service-list">
+        <li>Reparación de cañerías</li>
+        <li>Instalación de artefactos</li>
+        <li>Detección de filtraciones</li>
+        <li>Mantención sanitaria general</li>
+      </ul>
+      <a href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20gasfiteria" class="service-btn" target="_blank">Cotizar este servicio →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ POR QUÉ EDF ══ -->
+<section id="porque">
+  <div class="reveal-left">
+    <div class="section-label">// Por qué elegirnos</div>
+    <div class="section-title">LO QUE NOS<br>DIFERENCIA<br>DEL MAESTRO<br>QUE TE FALLÓ</div>
+    <p class="porque-text">No somos un maestro que opera en el anonimato. Somos una empresa con RUT propio, contrato y registro de cada trabajo. Porque cuando algo sale mal, queremos que sepas a quién llamar.</p>
+  </div>
+  <div class="porque-grid reveal-right">
+    <div class="porque-item">
+      <span class="porque-icon">📋</span>
+      <div class="porque-title">Empresa formal</div>
+      <p class="porque-desc">RUT 78.223.634-2. Emitimos boleta y trabajamos con contrato escrito. Sin sorpresas al final.</p>
+    </div>
+    <div class="porque-item">
+      <span class="porque-icon">📸</span>
+      <div class="porque-title">Registro fotográfico</div>
+      <p class="porque-desc">Documentamos cada etapa con fotos. Sabes exactamente qué se hizo, cuándo y cómo.</p>
+    </div>
+    <div class="porque-item">
+      <span class="porque-icon">📍</span>
+      <div class="porque-title">Trabajamos en regiones</div>
+      <p class="porque-desc">Desde Valparaíso hasta Los Lagos. Presupuesto que incluye viáticos, sin cargos ocultos.</p>
+    </div>
+    <div class="porque-item">
+      <span class="porque-icon">💬</span>
+      <div class="porque-title">Línea directa</div>
+      <p class="porque-desc">Hablas directo con quien ejecuta. Sin intermediarios, sin teléfono descompuesto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRUEBA SOCIAL ══ -->
+<div id="social-proof" class="reveal">
+  <div class="section-label" style="text-align:center;margin-bottom:8px;">// Prueba social</div>
+  <div class="sp-number"><span class="counter" data-target="55">0</span>,300</div>
+  <p class="sp-sub">personas nos vieron trabajar <strong>solo el último mes.</strong><br>No somos una empresa de papel — entra a nuestro Instagram y mira cada obra con tus propios ojos.</p>
+  <a href="https://www.instagram.com/edf_spa" target="_blank" class="btn-secondary" style="font-size:15px;margin:0 auto;display:inline-flex;">Ver trabajos reales en @edf_spa →</a>
+</div>
+
+<!-- ══ GALERÍA ══ -->
+<section id="galeria">
+  <div class="gallery-header reveal">
+    <div>
+      <div class="section-label">// Nuestro trabajo</div>
+      <div class="section-title" style="margin-bottom:0;">RESULTADOS<br>REALES.</div>
+    </div>
+    <div class="gallery-note">📸 Agrega tus mejores fotos del Instagram acá. Prioriza: antes/después, fachadas y trabajos en región.</div>
+  </div>
+  <div class="gallery-grid reveal">
+    <!-- FOTO 1: Principal / destacada (ocupa 2 columnas) -->
+    <div class="g-item" data-img="">
+      <div class="g-placeholder"><div class="g-placeholder-icon">📷</div><div class="g-placeholder-text">Foto destacada (antes/después)</div></div>
+      <div class="g-overlay"><span class="g-overlay-icon">🔍</span></div>
+      <div class="g-tag">Antes / Después</div>
+    </div>
+    <!-- FOTO 2 -->
+    <div class="g-item" data-img="">
+      <div class="g-placeholder"><div class="g-placeholder-icon">🎨</div><div class="g-placeholder-text">Pintura interior</div></div>
+      <div class="g-overlay"><span class="g-overlay-icon">🔍</span></div>
+      <div class="g-tag">Pintura</div>
+    </div>
+    <!-- FOTO 3 -->
+    <div class="g-item" data-img="">
+      <div class="g-placeholder"><div class="g-placeholder-icon">🏠</div><div class="g-placeholder-text">Techumbre / sellado</div></div>
+      <div class="g-overlay"><span class="g-overlay-icon">🔍</span></div>
+      <div class="g-tag">Techumbre</div>
+    </div>
+    <!-- FOTO 4 -->
+    <div class="g-item" data-img="">
+      <div class="g-placeholder"><div class="g-placeholder-icon">🏢</div><div class="g-placeholder-text">Fachada condominio</div></div>
+      <div class="g-overlay"><span class="g-overlay-icon">🔍</span></div>
+      <div class="g-tag">Fachada</div>
+    </div>
+    <!-- FOTO 5 -->
+    <div class="g-item" data-img="">
+      <div class="g-placeholder"><div class="g-placeholder-icon">🔧</div><div class="g-placeholder-text">Remodelación interior</div></div>
+      <div class="g-overlay"><span class="g-overlay-icon">🔍</span></div>
+      <div class="g-tag">Remodelación</div>
+    </div>
+    <!-- FOTO 6 -->
+    <div class="g-item" data-img="">
+      <div class="g-placeholder"><div class="g-placeholder-icon">📍</div><div class="g-placeholder-text">Trabajo en región</div></div>
+      <div class="g-overlay"><span class="g-overlay-icon">🔍</span></div>
+      <div class="g-tag">Región</div>
+    </div>
+  </div>
+  <div class="gallery-footer reveal">
+    <a href="https://www.instagram.com/edf_spa" target="_blank" class="btn-secondary" style="font-size:14px;">Ver más trabajos en Instagram @edf_spa →</a>
+  </div>
+</section>
+
+<!-- ══ COBERTURA ══ -->
+<section id="cobertura" class="reveal">
+  <div class="section-label">// Dónde trabajamos</div>
+  <div class="section-title">DONDE TÚ<br>ESTÉS,<br>LLEGAMOS.</div>
+  <div class="coverage-chips">
+    <div class="chip active">Quilpué ★</div>
+    <div class="chip active">Valparaíso ★</div>
+    <div class="chip">Santiago · RM</div>
+    <div class="chip">Biobío</div>
+    <div class="chip">San Pedro de la Paz</div>
+    <div class="chip">Concepción</div>
+    <div class="chip">Los Lagos</div>
+    <div class="chip">Osorno</div>
+    <div class="chip">Valdivia</div>
+    <div class="chip">Todo Chile</div>
+  </div>
+  <p class="coverage-note">★ Base de operaciones principal · Nos desplazamos con presupuesto todo incluido</p>
+</section>
+
+<!-- ══ CTA URGENCIA (Hormozi) ══ -->
+<div id="cta-urgencia" class="reveal">
+  <div class="cta-bg"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="section-label" style="text-align:center;margin-bottom:16px;">// Actúa ahora</div>
+    <div class="cta-title">
+      CADA DÍA QUE ESPERAS,<br>
+      EL PROBLEMA EN TU CASA<br>
+      <span class="danger">EMPEORA Y CUESTA MÁS.</span>
+    </div>
+    <p class="cta-sub">La filtración que ignoraste hoy <strong>cuesta 3 veces más en 6 meses.</strong> Cotiza ahora — es gratis, es rápido y no te compromete a nada.</p>
+    <div class="cta-actions">
+      <a href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20con%20EDF%20SPA" class="btn-whatsapp" target="_blank">
+        💬 Hablar con EDF ahora
+      </a>
+      <a href="#formulario" class="btn-secondary" style="font-size:15px;">Enviar formulario →</a>
+    </div>
+    <p class="cta-trust">✓ Sin costo · ✓ Sin compromiso · ✓ Respuesta en menos de 24 horas</p>
+  </div>
+</div>
+
+<!-- ══ FORMULARIO ══ -->
+<section id="formulario">
+  <div class="form-left reveal-left">
+    <div class="section-label">// Hablemos</div>
+    <h2 class="form-tagline">TU PRÓXIMA<br>OBRA<br><span>EMPIEZA ACÁ.</span></h2>
+    <div class="contact-list">
+      <div class="contact-row">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Base de operaciones</div>
+          <div class="contact-value">Quilpué, Región de Valparaíso</div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📱</div>
+        <div>
+          <div class="contact-label">WhatsApp directo</div>
+          <div class="contact-value">+56 9 5645 8541</div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📸</div>
+        <div>
+          <div class="contact-label">Instagram</div>
+          <div class="contact-value">@edf_spa</div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">⏰</div>
+        <div>
+          <div class="contact-label">Tiempo de respuesta</div>
+          <div class="contact-value">Menos de 24 horas hábiles</div>
+        </div>
+      </div>
+    </div>
+    <a href="https://wa.me/56956458541?text=Hola%2C%20quiero%20cotizar%20con%20EDF%20SPA" class="btn-whatsapp" target="_blank" style="display:inline-flex;">
+      💬 Cotizar por WhatsApp
+    </a>
+  </div>
+
+  <div class="form-panel reveal-right">
+    <div id="form-content">
+      <div class="form-title">SOLICITAR COTIZACIÓN</div>
+      <p class="form-subtitle">Gratis · Sin compromiso · Respuesta en 24 hrs</p>
+      <div class="form-group">
+        <label>Nombre completo *</label>
+        <input type="text" id="f-nombre" placeholder="Juan Pérez" required/>
+      </div>
+      <div class="form-group">
+        <label>WhatsApp / Teléfono *</label>
+        <input type="tel" id="f-tel" placeholder="+56 9 XXXX XXXX" required/>
+      </div>
+      <div class="form-group">
+        <label>Tipo de trabajo *</label>
+        <select id="f-servicio" required>
+          <option value="">Selecciona un servicio</option>
+          <option>🎨 Pintura interior</option>
+          <option>🏠 Pintura exterior / fachada</option>
+          <option>🏗️ Techumbre y sellado</option>
+          <option>🔧 Remodelación interior</option>
+          <option>🚿 Gasfitería</option>
+          <option>📦 Proyecto completo</option>
+          <option>❓ Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ciudad / Región *</label>
+        <input type="text" id="f-ciudad" placeholder="Ej: Quilpué, Valparaíso" required/>
+      </div>
+      <div class="form-group">
+        <label>Describe brevemente el trabajo</label>
+        <textarea id="f-desc" placeholder="Cuéntanos qué necesitas, superficie aproximada, urgencia..."></textarea>
+      </div>
+      <button class="btn-submit" id="btn-submit" onclick="submitForm(event)">
+        Enviar solicitud gratis →
+      </button>
+    </div>
+    <div class="form-success" id="form-success">
+      <div class="success-icon">✅</div>
+      <h3>¡SOLICITUD ENVIADA!</h3>
+      <p>Te contactaremos en menos de 24 horas hábiles por WhatsApp.<br><br>Mientras tanto, puedes ver nuestros trabajos en <strong>@edf_spa</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-brand">
+    <div class="footer-logo">EDF<span>·</span>SPA</div>
+    <div class="footer-rut">RUT 78.223.634-2 · Quilpué, Región de Valparaíso · +56 9 5645 8541</div>
+  </div>
+  <div class="footer-tagline">"HACEMOS OBRAS QUE DURAN."</div>
+  <div class="footer-copy">© 2026 EDF SPA<br>Todos los derechos reservados</div>
+</footer>
+
+<!-- ══════════════════════════════════ JS ══════════════════════════════════ -->
+<script>
+// ─── SCROLL PROGRESS BAR ───
+window.addEventListener('scroll', () => {
+  const scrollTop = document.documentElement.scrollTop;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = (scrollTop / docHeight) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+});
+
+// ─── NAV SCROLL EFFECT ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) navbar.classList.add('scrolled');
+  else navbar.classList.remove('scrolled');
+});
+
+// ─── MOBILE MENU ───
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+const mobileClose = document.getElementById('mobile-close');
+hamburger.addEventListener('click', () => mobileMenu.classList.add('open'));
+mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+document.querySelectorAll('.mobile-link').forEach(l => {
+  l.addEventListener('click', () => mobileMenu.classList.remove('open'));
+});
+
+// ─── HERO ENTRANCE ANIMATION ───
+window.addEventListener('load', () => {
+  const items = [
+    { el: document.getElementById('hero-badge'),   delay: 100 },
+    { el: document.getElementById('hero-title'),   delay: 250 },
+    { el: document.getElementById('hero-sub'),     delay: 400 },
+    { el: document.getElementById('hero-actions'), delay: 550 },
+    { el: document.getElementById('hero-stats'),   delay: 700 },
+    { el: document.getElementById('hero-scroll'),  delay: 900 },
+  ];
+  items.forEach(({ el, delay }) => {
+    if (!el) return;
+    setTimeout(() => {
+      el.style.transition = 'opacity .8s ease, transform .8s ease';
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    }, delay);
+  });
+});
+
+// ─── SCROLL REVEAL ───
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+  revealObserver.observe(el);
+});
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(el, target, duration = 1800) {
+  let start = 0;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    start += step;
+    if (start >= target) { el.textContent = target; clearInterval(timer); return; }
+    el.textContent = Math.floor(start);
+  }, 16);
+}
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const target = parseInt(entry.target.dataset.target);
+      animateCounter(entry.target, target);
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+// ─── LIGHTBOX ───
+const lightbox    = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lbClose     = document.getElementById('lightbox-close');
+
+document.querySelectorAll('.g-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const src = item.dataset.img;
+    if (!src) return; // no abrir si no hay imagen real
+    lightboxImg.src = src;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+lbClose.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── FORMULARIO ───
+function submitForm(e) {
+  e.preventDefault();
+  const nombre   = document.getElementById('f-nombre').value.trim();
+  const tel      = document.getElementById('f-tel').value.trim();
+  const servicio = document.getElementById('f-servicio').value;
+  const ciudad   = document.getElementById('f-ciudad').value.trim();
+  const desc     = document.getElementById('f-desc').value.trim();
+
+  if (!nombre || !tel || !servicio || !ciudad) {
+    shakeBtn();
+    alert('Por favor completa los campos obligatorios (*)');
+    return;
+  }
+
+  // Armar mensaje WhatsApp
+  const msg = encodeURIComponent(
+    `🔨 *Nueva solicitud EDF SPA*\n\n` +
+    `👤 *Nombre:* ${nombre}\n` +
+    `📱 *Teléfono:* ${tel}\n` +
+    `🔧 *Servicio:* ${servicio}\n` +
+    `📍 *Ciudad:* ${ciudad}\n` +
+    `📝 *Descripción:* ${desc || 'Sin descripción'}`
+  );
+
+  // Mostrar éxito
+  document.getElementById('form-content').style.display = 'none';
+  document.getElementById('form-success').style.display  = 'block';
+
+  // Abrir WhatsApp después de 800ms
+  setTimeout(() => {
+    window.open(`https://wa.me/56956458541?text=${msg}`, '_blank');
+  }, 800);
+}
+
+function shakeBtn() {
+  const btn = document.getElementById('btn-submit');
+  btn.style.transform = 'translateX(-6px)';
+  setTimeout(() => btn.style.transform = 'translateX(6px)', 80);
+  setTimeout(() => btn.style.transform = 'translateX(-4px)', 160);
+  setTimeout(() => btn.style.transform = 'translateX(4px)', 240);
+  setTimeout(() => btn.style.transform = 'none', 320);
+}
+
+// ─── SMOOTH ACTIVE NAV ───
+const sections = document.querySelectorAll('section[id], div[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = '';
+    if (a.getAttribute('href') === '#' + current && !a.classList.contains('nav-cta')) {
+      a.style.color = 'var(--accent)';
+    }
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
